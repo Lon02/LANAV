@@ -7,11 +7,11 @@ build/
 .venv/
 venv/
 
-# Large datasets, model weights, and experiment outputs
-data/
-models/
-checkpoints/
-runs/
+# Large datasets, model weights, and experiment outputs (repo root only)
+/data/
+/models/
+/checkpoints/
+/runs/
 *.pt
 *.pth
 *.ckpt
