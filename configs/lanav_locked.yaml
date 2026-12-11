@@ -1,0 +1,65 @@
+# Locked LANav Configuration (Paper Section 5.1.2 & Supplementary Table S1)
+# All tunable parameters were selected on Train Seen / Validation Seen only.
+
+protocol:
+  cruise_altitude_m: 50.0
+  fov_size_m: 100.0
+  image_size_px: 512
+  step_budget: 200
+  success_radius_m: 20.0
+  forward_step_m: 5.0
+  turn_angle_deg: 30.0
+  obs_stride_m: 25.0
+  arrival_tolerance_m: 7.5
+
+module1_local_evidence:
+  backbone: "Qwen/Qwen3-VL-4B-Instruct"
+  freeze_vision_encoder: true
+  lora_rank: 16
+  decoder_dim: 256
+  num_hypothesis_queries: 8
+  local_grid_size: 32
+  visual_landmark_prompting:
+    max_landmarks: 4
+    colors: ["Red", "Blue", "Yellow", "Cyan"]
+    fill_alpha: 0.18
+    joint_dropout: 0.25
+    levenshtein_max_ratio: 0.65
+  training:
+    split: "train_seen"
+    num_views: 40000
+    epochs: 1
+    optimizer: "AdamW"
+    effective_batch_size: 32
+    lr_lora: 2.0e-4
+    lr_decoder: 5.0e-4
+    lambda_edl: 2.0
+    lambda_kl_max: 0.20
+    evidence_clamp: [0.1, 20.0]
+    hard_background_topk: 16
+    seed: 42
+
+module2_global_mapping:
+  grid_resolution_m: 4.0
+  beta_prior: [1.0, 1.0]
+  overlap_discount: "fov_iou"
+  conflict_scaling: true
+
+module3_active_planner:
+  max_candidates: 10
+  nms_radius_m: 50.0
+  p_loc: 0.43
+  prior_gaussian_scale_m: 100.0
+  search_stop_separation: true
+  budget_check: true
+
+controlled_baselines:
+  deterministic_probmap:
+    loss: "bce"
+    stop_threshold: 0.50
+    planner: "greedy_nbv"
+  zero_shot_qwen3_vl_4b:
+    max_new_tokens: 48
+    do_sample: false
+    confidence_threshold: 0.50
+    policy: "iterative_verification"
